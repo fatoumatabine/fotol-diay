@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test des routes - Fotol Diayye</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: linear-gradient(135deg, #0E2954, #1F6E8C);
+            color: white;
+        }
+        .test-button {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 10px;
+            background: linear-gradient(135deg, #2E8A99, #84A7A1);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: transform 0.2s;
+        }
+        .test-button:hover {
+            transform: translateY(-2px);
+        }
+        .status {
+            margin: 20px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success { background: rgba(0, 255, 0, 0.2); }
+        .error { background: rgba(255, 0, 0, 0.2); }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test des routes - Fotol Diayye</h1>
+
+    <div>
+        <h3>🔗 Liens de navigation :</h3>
+        <a href="http://localhost:4200/" class="test-button" target="_blank">🏠 Accueil</a>
+        <a href="http://localhost:4200/home" class="test-button" target="_blank">🏡 Home</a>
+        <a href="http://localhost:4200/auth/login" class="test-button" target="_blank">🔐 Login</a>
+        <a href="http://localhost:4200/auth/register" class="test-button" target="_blank">📝 Register</a>
+        <a href="http://localhost:4200/annonces" class="test-button" target="_blank">📋 Annonces</a>
+    </div>
+
+    <div>
+        <h3>🔗 Liens API Backend :</h3>
+        <a href="http://localhost:3001/api/annonces" class="test-button" target="_blank">📊 API Annonces</a>
+        <a href="http://localhost:3001/api/categories" class="test-button" target="_blank">🏷️ API Catégories</a>
+        <a href="http://localhost:3001/health" class="test-button" target="_blank">💚 Health Check</a>
+    </div>
+
+    <div>
+        <h3>🔧 Outils de débogage :</h3>
+        <button onclick="testAPI()" class="test-button">🧪 Tester l'API</button>
+        <button onclick="clearCache()" class="test-button">🗑️ Vider le cache</button>
+        <button onclick="openDevTools()" class="test-button">🔧 Outils développeur</button>
+    </div>
+
+    <div id="results"></div>
+
+    <script>
+        function addResult(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `status ${type}`;
+            div.innerHTML = `<strong>${new Date().toLocaleTimeString()}:</strong> ${message}`;
+            results.appendChild(div);
+        }
+
+        async function testAPI() {
+            addResult('Test de l\'API en cours...', 'info');
+
+            try {
+                const response = await fetch('http://localhost:3001/api/annonces?page=1&limit=5');
+                const data = await response.json();
+
+                if (data.success) {
+                    addResult(`✅ API OK - ${data.data.annonces.length} annonces reçues`, 'success');
+                } else {
+                    addResult(`❌ Erreur API: ${data.error?.message || 'Réponse invalide'}`, 'error');
+                }
+            } catch (error) {
+                addResult(`❌ Erreur de connexion: ${error.message}`, 'error');
+            }
+        }
+
+        function clearCache() {
+            if ('caches' in window) {
+                caches.keys().then(names => {
+                    names.forEach(name => caches.delete(name));
+                    addResult(`🗑️ Cache vidé (${names.length} ressources)`, 'success');
+                });
+            }
+            setTimeout(() => window.location.reload(true), 1000);
+        }
+
+        function openDevTools() {
+            addResult('Ouvrez les outils développeur (F12) pour voir les logs détaillés', 'info');
+        }
+
+        // Test automatique au chargement
+        window.onload = () => {
+            addResult('Page de test chargée. Cliquez sur les liens pour tester la navigation.', 'info');
+        };
+    </script>
+</body>
+</html>

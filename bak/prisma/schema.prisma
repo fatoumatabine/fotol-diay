@@ -1,0 +1,315 @@
+// Schéma Prisma simplifié pour SQLite - Fotol Diayye
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String  @id @default(cuid())
+  email      String  @unique
+  password   String
+  firstName  String?
+  lastName   String?
+  phone      String?
+  role       String  @default("SELLER") // Utilisation de String au lieu d'enum
+  isActive   Boolean @default(true)
+  isVerified Boolean @default(false)
+  avatar     String?
+
+  // Système d'évaluation
+  rating      Float? @default(0)
+  reviewCount Int    @default(0)
+
+  // Abonnement premium
+  subscriptionPlan String?   @default("FREE") // FREE, PREMIUM, BUSINESS
+  subscriptionEnd  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  annonces            Annonce[]
+  payments            Payment[]
+  contacts            Contact[]
+  notifications       Notification[]
+  buyerConversations  Conversation[] @relation("BuyerConversations")
+  sellerConversations Conversation[] @relation("SellerConversations")
+  sentMessages        Message[]
+  givenReviews        Review[]       @relation("Reviewer")
+  receivedReviews     Review[]       @relation("ReviewedUser")
+  reporterReports     Report[]       @relation("Reporter")
+  reportedUserReports Report[]       @relation("ReportedUser")
+
+  @@map("users")
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  icon        String?
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  annonces Annonce[]
+
+  @@map("categories")
+}
+
+model Annonce {
+  id          String @id @default(cuid())
+  title       String
+  description String // Suppression de @db.Text pour SQLite
+  price       Float // Utilisation de Float au lieu de Decimal
+  currency    String @default("XOF")
+  status      String @default("PENDING") // Utilisation de String au lieu d'enum
+  condition   String @default("USED") // Utilisation de String au lieu d'enum
+
+  // Localisation
+  location  String?
+  latitude  Float?
+  longitude Float?
+
+  // Options
+  isNegotiable  Boolean @default(true)
+  isDelivery    Boolean @default(false)
+  deliveryPrice Float? // Utilisation de Float au lieu de Decimal
+
+  // Métadonnées
+  views         Int       @default(0)
+  contactCount  Int       @default(0)
+  isPromoted    Boolean   @default(false)
+  promotedUntil DateTime?
+
+  // Gestion administrative
+  approvedAt     DateTime?
+  approvedBy     String?
+  rejectedAt     DateTime?
+  rejectedBy     String?
+  rejectionReason String?
+  soldAt         DateTime?
+  expiresAt      DateTime?
+
+  // Relations
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId    String
+  category      Category       @relation(fields: [categoryId], references: [id])
+  images        Image[]
+  payments      Payment[]
+  contacts      Contact[]
+  conversations Conversation[]
+  reports       Report[]
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([categoryId, status])
+  @@index([userId, status])
+  @@map("annonces")
+}
+
+model Image {
+  id           String  @id @default(cuid())
+  url          String
+  publicId     String
+  isMain       Boolean @default(false)
+  filename     String?
+  originalName String?
+  mimetype     String?
+  size         Int?
+  width        Int?
+  height       Int?
+  isPrimary    Boolean @default(false)
+  sortOrder    Int     @default(0)
+
+  // Relations
+  annonceId String
+  annonce   Annonce @relation(fields: [annonceId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([annonceId, sortOrder])
+  @@map("images")
+}
+
+model Payment {
+  id            String @id @default(cuid())
+  amount        Float // Utilisation de Float au lieu de Decimal
+  currency      String @default("XOF")
+  status        String @default("PENDING") // Utilisation de String au lieu d'enum
+  paymentMethod String // Utilisation de String au lieu d'enum
+
+  // Informations du prestataire
+  provider    String // "wave", "orange_money", "paytech", "stripe"
+  providerRef String? // Référence du paiement chez le prestataire
+
+  // Métadonnées
+  description String?
+  metadata    String? // Utilisation de String au lieu de Json
+
+  // Relations
+  userId    String
+  user      User    @relation(fields: [userId], references: [id])
+  annonceId String
+  annonce   Annonce @relation(fields: [annonceId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([provider, status])
+  @@map("payments")
+}
+
+model Contact {
+  id      String  @id @default(cuid())
+  name    String
+  email   String
+  phone   String?
+  message String // Suppression de @db.Text pour SQLite
+
+  // Relations
+  userId    String
+  user      User    @relation(fields: [userId], references: [id])
+  annonceId String
+  annonce   Annonce @relation(fields: [annonceId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([annonceId, createdAt])
+  @@map("contacts")
+}
+
+model Notification {
+  id      String  @id @default(cuid())
+  type    String // Utilisation de String au lieu d'enum
+  title   String
+  message String // Suppression de @db.Text pour SQLite
+  data    String? // Utilisation de String au lieu de Json
+
+  // Destinataire
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id])
+
+  // Status
+  isRead Boolean   @default(false)
+  sentAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead, createdAt])
+  @@map("notifications")
+}
+
+model Conversation {
+  id        String  @id @default(cuid())
+  annonceId String
+  annonce   Annonce @relation(fields: [annonceId], references: [id], onDelete: Cascade)
+
+  // Participants
+  buyerId  String
+  buyer    User   @relation("BuyerConversations", fields: [buyerId], references: [id])
+  sellerId String
+  seller   User   @relation("SellerConversations", fields: [sellerId], references: [id])
+
+  // Métadonnées
+  isActive          Boolean   @default(true)
+  lastMessage       String?
+  lastMessageDate   DateTime?
+  unreadCountBuyer  Int       @default(0)
+  unreadCountSeller Int       @default(0)
+
+  // Relations
+  messages Message[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([annonceId])
+  @@index([buyerId, sellerId])
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  // Contenu
+  content String
+  type    String @default("text") // text, image, system
+
+  // Expéditeur
+  senderId String
+  sender   User   @relation(fields: [senderId], references: [id])
+
+  // Status
+  isRead Boolean   @default(false)
+  readAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
+  @@map("messages")
+}
+
+model Review {
+  id      String  @id @default(cuid())
+  rating  Int // 1-5 étoiles
+  comment String? // Suppression de @db.Text pour SQLite
+
+  // Relations
+  reviewerId String
+  reviewer   User   @relation("Reviewer", fields: [reviewerId], references: [id])
+  userId     String // Utilisateur évalué
+  user       User   @relation("ReviewedUser", fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("reviews")
+}
+
+model Report {
+  id          String  @id @default(cuid())
+  type        String // spam, inappropriate, fraud, etc.
+  reason      String
+  description String? // Suppression de @db.Text pour SQLite
+  status      String  @default("PENDING") // PENDING, RESOLVED, DISMISSED
+
+  // Relations
+  reporterId   String
+  reporter     User     @relation("Reporter", fields: [reporterId], references: [id])
+  annonceId    String?
+  annonce      Annonce? @relation(fields: [annonceId], references: [id], onDelete: Cascade)
+  userId       String? // Utilisateur signalé
+  reportedUser User?    @relation("ReportedUser", fields: [userId], references: [id])
+
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+  resolvedBy String? // ID de l'admin qui a traité
+
+  @@index([status, createdAt])
+  @@map("reports")
+}
+
+model SystemConfig {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String // Suppression de @db.Text pour SQLite
+  description String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("system_configs")
+}

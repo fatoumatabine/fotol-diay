@@ -1,0 +1,305 @@
+<div class="min-h-screen relative bg-gradient-to-br from-[#84A7A1]/20 via-white to-[#2E8A99]/20 flex items-center">
+  <!-- Bouton retour accueil -->
+  <a routerLink="/home" class="absolute top-4 left-4 p-2 rounded-full bg-white/80 backdrop-blur-xl border border-[#2E8A99]/20 shadow-lg hover:shadow-xl transition-all group z-50">
+    <div class="relative">
+      <div class="absolute -inset-1 bg-gradient-to-r from-[#84A7A1] to-[#2E8A99] rounded-full blur opacity-0 group-hover:opacity-75 transition duration-500"></div>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[#0E2954] relative" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+      </svg>
+    </div>
+  </a>
+
+  <!-- Motif de fond -->
+  <div class="absolute inset-0">
+    <div class="absolute inset-0">
+      <svg class="w-full h-full opacity-[0.03]" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <pattern id="grid" width="8" height="8" patternUnits="userSpaceOnUse">
+          <path d="M 8 0 L 0 0 0 8" fill="none" stroke="currentColor" stroke-width="0.5"/>
+        </pattern>
+        <rect width="100" height="100" fill="url(#grid)"/>
+      </svg>
+    </div>
+  </div>
+
+    <!-- Contenu principal -->
+  <div class="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+    <div class="flex flex-col lg:flex-row items-center justify-between gap-12">
+      <!-- Section logo et texte avec image -->
+      <div class="lg:w-1/2 text-center lg:text-left space-y-8">
+        <div class="inline-flex items-center gap-4">
+          <div class="relative group">
+            <div class="absolute -inset-1 bg-gradient-to-r from-[#2E8A99] to-[#84A7A1] rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 animate-pulse"></div>
+            <div class="relative bg-white p-1 rounded-full">
+              <img src="assets/logo.png" alt="Logo" class="w-16 h-16 rounded-full">
+            </div>
+          </div>
+          <h1 class="text-6xl font-black">
+            <span class="bg-clip-text text-transparent bg-gradient-to-r from-[#0E2954] to-[#2E8A99]">
+              Fotol Diayye
+            </span>
+          </h1>
+        </div>
+        
+        <p class="text-xl text-[#1F6E8C]/70 max-w-xl">
+          Rejoignez la communauté de petites annonces de confiance au Sénégal
+        </p>
+
+        <!-- Illustration -->
+        <div class="relative mx-auto lg:mx-0 max-w-md">
+          <div class="absolute -inset-1 bg-gradient-to-r from-[#84A7A1] to-[#2E8A99] rounded-2xl blur opacity-75"></div>
+          <div class="relative overflow-hidden rounded-xl">
+            <img src="assets/signup-illustration.svg" alt="Illustration" class="w-full h-auto">
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulaire d'inscription -->
+      <div class="w-full lg:w-[520px]">
+        <div class="relative group">
+          <!-- Effet de brillance -->
+          <div class="absolute -inset-1 bg-gradient-to-r from-[#84A7A1] to-[#2E8A99] rounded-3xl blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
+          
+          <!-- Carte principale -->
+          <div class="relative bg-white/80 backdrop-blur-xl p-8 rounded-2xl shadow-xl">
+            <div class="text-center mb-6">
+              <h2 class="text-2xl font-bold text-[#0E2954]">Créer un compte</h2>
+              <p class="text-[#1F6E8C]/70 mt-1">Commencez à publier vos annonces</p>
+            </div>
+
+            <!-- Message d'erreur -->
+            <div *ngIf="errorMessage" class="mb-6 p-4 bg-red-50/50 backdrop-blur-xl border border-red-200 rounded-xl">
+              <div class="flex">
+                <div class="flex-shrink-0">
+                  <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+                <div class="ml-3">
+                  <p class="text-sm text-red-800">{{ errorMessage }}</p>
+                </div>
+              </div>
+            </div>
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-6">
+        <!-- Nom et Prénom sur la même ligne -->
+        <div class="grid grid-cols-2 gap-4">
+          <!-- Prénom -->
+          <div>
+            <label for="firstName" class="block text-sm font-medium text-[#0E2954]">
+              Prénom
+            </label>
+            <div class="mt-1 relative group">
+              <div class="absolute inset-0 bg-gradient-to-r from-[#84A7A1]/20 to-[#2E8A99]/20 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+              <input
+                id="firstName"
+                name="firstName"
+                type="text"
+                formControlName="firstName"
+                class="block w-full px-4 py-3 bg-white/50 backdrop-blur-xl border border-[#2E8A99]/20 rounded-xl shadow-sm placeholder-[#1F6E8C]/40 focus:outline-none focus:ring-2 focus:ring-[#2E8A99]/50 focus:border-transparent transition-all"
+                placeholder="Votre prénom"
+              />
+              <div *ngIf="firstName?.invalid && firstName?.touched" class="mt-2">
+                <p *ngIf="firstName?.errors?.['required']" class="text-sm text-red-600">
+                  Le prénom est requis
+                </p>
+                <p *ngIf="firstName?.errors?.['minlength']" class="text-sm text-red-600">
+                  Le prénom doit contenir au moins 2 caractères
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nom -->
+          <div>
+            <label for="lastName" class="block text-sm font-medium text-[#0E2954]">
+              Nom
+            </label>
+            <div class="mt-1 relative group">
+              <div class="absolute inset-0 bg-gradient-to-r from-[#84A7A1]/20 to-[#2E8A99]/20 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+              <input
+                id="lastName"
+                name="lastName"
+                type="text"
+                formControlName="lastName"
+                class="block w-full px-4 py-3 bg-white/50 backdrop-blur-xl border border-[#2E8A99]/20 rounded-xl shadow-sm placeholder-[#1F6E8C]/40 focus:outline-none focus:ring-2 focus:ring-[#2E8A99]/50 focus:border-transparent transition-all"
+                placeholder="Votre nom"
+              />
+              <div *ngIf="lastName?.invalid && lastName?.touched" class="mt-2">
+                <p *ngIf="lastName?.errors?.['required']" class="text-sm text-red-600">
+                  Le nom est requis
+                </p>
+                <p *ngIf="lastName?.errors?.['minlength']" class="text-sm text-red-600">
+                  Le nom doit contenir au moins 2 caractères
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Email et Téléphone sur la même ligne -->
+        <div class="grid grid-cols-2 gap-4">
+          <!-- Email -->
+          <div>
+            <label for="email" class="block text-sm font-medium text-[#0E2954]">
+              Adresse email
+            </label>
+            <div class="mt-1 relative group">
+              <div class="absolute inset-0 bg-gradient-to-r from-[#84A7A1]/20 to-[#2E8A99]/20 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                formControlName="email"
+                class="block w-full px-4 py-3 bg-white/50 backdrop-blur-xl border border-[#2E8A99]/20 rounded-xl shadow-sm placeholder-[#1F6E8C]/40 focus:outline-none focus:ring-2 focus:ring-[#2E8A99]/50 focus:border-transparent transition-all"
+                placeholder="votre@email.com"
+              />
+              <div *ngIf="email?.invalid && email?.touched" class="mt-2">
+                <p *ngIf="email?.errors?.['required']" class="text-sm text-red-600">
+                  L'adresse email est requise
+                </p>
+                <p *ngIf="email?.errors?.['email']" class="text-sm text-red-600">
+                  Veuillez entrer une adresse email valide
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Téléphone -->
+          <div>
+            <label for="phone" class="block text-sm font-medium text-[#0E2954]">
+              Téléphone
+            </label>
+            <div class="mt-1 relative group">
+              <div class="absolute inset-0 bg-gradient-to-r from-[#84A7A1]/20 to-[#2E8A99]/20 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                formControlName="phone"
+                class="block w-full px-4 py-3 bg-white/50 backdrop-blur-xl border border-[#2E8A99]/20 rounded-xl shadow-sm placeholder-[#1F6E8C]/40 focus:outline-none focus:ring-2 focus:ring-[#2E8A99]/50 focus:border-transparent transition-all"
+                placeholder="+221 77 123 45 67"
+              />
+              <div *ngIf="phone?.invalid && phone?.touched" class="mt-2">
+                <p *ngIf="phone?.errors?.['pattern']" class="text-sm text-red-600">
+                  Veuillez entrer un numéro de téléphone valide
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mot de passe -->
+        <div>
+          <label for="password" class="block text-sm font-medium text-[#0E2954]">
+            Mot de passe
+          </label>
+          <div class="mt-1 relative group">
+            <div class="absolute inset-0 bg-gradient-to-r from-[#84A7A1]/20 to-[#2E8A99]/20 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              formControlName="password"
+              class="block w-full px-4 py-3 bg-white/50 backdrop-blur-xl border border-[#2E8A99]/20 rounded-xl shadow-sm placeholder-[#1F6E8C]/40 focus:outline-none focus:ring-2 focus:ring-[#2E8A99]/50 focus:border-transparent transition-all"
+              placeholder="••••••••"
+            />
+            <div *ngIf="password?.invalid && password?.touched" class="mt-2">
+              <p *ngIf="password?.errors?.['required']" class="text-sm text-red-600">
+                Le mot de passe est requis
+              </p>
+              <p *ngIf="password?.errors?.['minlength']" class="text-sm text-red-600">
+                Le mot de passe doit contenir au moins 8 caractères
+              </p>
+              <p *ngIf="password?.errors?.['pattern']" class="text-sm text-red-600">
+                Le mot de passe doit contenir au moins une minuscule, une majuscule et un chiffre
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Confirmation mot de passe -->
+        <div>
+          <label for="confirmPassword" class="block text-sm font-medium text-[#0E2954]">
+            Confirmer le mot de passe
+          </label>
+          <div class="mt-1 relative group">
+            <div class="absolute inset-0 bg-gradient-to-r from-[#84A7A1]/20 to-[#2E8A99]/20 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+            <input
+              id="confirmPassword"
+              name="confirmPassword"
+              type="password"
+              formControlName="confirmPassword"
+              class="block w-full px-4 py-3 bg-white/50 backdrop-blur-xl border border-[#2E8A99]/20 rounded-xl shadow-sm placeholder-[#1F6E8C]/40 focus:outline-none focus:ring-2 focus:ring-[#2E8A99]/50 focus:border-transparent transition-all"
+              placeholder="••••••••"
+            />
+            <div *ngIf="(confirmPassword?.invalid && confirmPassword?.touched) || (registerForm.errors?.['passwordMismatch'] && confirmPassword?.touched)" class="mt-2">
+              <p *ngIf="confirmPassword?.errors?.['required']" class="text-sm text-red-600">
+                La confirmation du mot de passe est requise
+              </p>
+              <p *ngIf="registerForm.errors?.['passwordMismatch']" class="text-sm text-red-600">
+                Les mots de passe ne correspondent pas
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Acceptation des termes -->
+        <div class="flex items-start">
+          <div class="flex items-center h-5">
+            <input
+              id="acceptTerms"
+              name="acceptTerms"
+              type="checkbox"
+              formControlName="acceptTerms"
+              class="focus:ring-[#2E8A99] h-4 w-4 text-[#2E8A99] border-[#2E8A99]/20 rounded"
+            />
+          </div>
+          <div class="ml-3 text-sm">
+            <label for="acceptTerms" class="font-medium text-[#0E2954]">
+              J'accepte les
+              <a href="#" class="text-[#2E8A99] hover:text-[#1F6E8C]">
+                conditions d'utilisation
+              </a>
+              et la
+              <a href="#" class="text-[#2E8A99] hover:text-[#1F6E8C]">
+                politique de confidentialité
+              </a>
+            </label>
+            <div *ngIf="acceptTerms?.invalid && acceptTerms?.touched" class="mt-1">
+              <p class="text-sm text-red-600">
+                Vous devez accepter les conditions d'utilisation
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bouton d'inscription -->
+        <div>
+          <button
+            type="submit"
+            [disabled]="isLoading"
+            class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-xl text-white bg-gradient-to-r from-[#2E8A99] to-[#84A7A1] hover:from-[#1F6E8C] hover:to-[#6B8F7D] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#2E8A99]/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-xl"
+          >
+            <span class="absolute left-0 inset-y-0 flex items-center pl-3" *ngIf="isLoading">
+              <svg class="animate-spin h-5 w-5 text-white/70" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            </span>
+            {{ isLoading ? 'Création du compte...' : 'Créer mon compte' }}
+          </button>
+        </div>
+
+        <!-- Lien vers connexion -->
+        <div class="text-center">
+          <p class="text-sm text-gray-600">
+            Déjà un compte ?
+            <a routerLink="/auth/login" class="font-medium text-primary-600 hover:text-primary-500">
+              Se connecter
+            </a>
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
